@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Interview Platform</title>
+    <style>
+        :root {
+            --ink: #132238;
+            --panel: rgba(255, 252, 245, 0.92);
+            --line: rgba(19, 34, 56, 0.12);
+            --sky: #cfe7f5;
+            --mint: #d8f0df;
+            --sand: #f7ead8;
+            --peach: #f4c9a8;
+            --coral: #d96b4d;
+            --success: #2c8c62;
+            --muted: #5d6b7a;
+            --shadow: 0 20px 60px rgba(19, 34, 56, 0.15);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Georgia, "Times New Roman", serif;
+            color: var(--ink);
+            background:
+                radial-gradient(circle at top left, rgba(244, 201, 168, 0.85), transparent 25%),
+                radial-gradient(circle at top right, rgba(216, 240, 223, 0.95), transparent 30%),
+                linear-gradient(135deg, #f6efe3 0%, #edf5f7 45%, #f9f2e7 100%);
+        }
+
+        .shell {
+            width: min(1180px, calc(100vw - 32px));
+            margin: 0 auto;
+            padding: 24px 0 40px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand-mark {
+            width: 54px;
+            height: 54px;
+            border-radius: 18px;
+            background: linear-gradient(145deg, var(--coral), #f0b07b);
+            box-shadow: var(--shadow);
+            position: relative;
+        }
+
+        .brand-mark::before,
+        .brand-mark::after {
+            content: "";
+            position: absolute;
+            background: rgba(255, 255, 255, 0.85);
+            border-radius: 999px;
+        }
+
+        .brand-mark::before {
+            width: 24px;
+            height: 24px;
+            left: 15px;
+            top: 9px;
+        }
+
+        .brand-mark::after {
+            width: 34px;
+            height: 16px;
+            left: 10px;
+            bottom: 8px;
+        }
+
+        .brand h1 {
+            margin: 0;
+            font-size: clamp(1.5rem, 3vw, 2.2rem);
+            letter-spacing: 0.02em;
+        }
+
+        .brand p {
+            margin: 4px 0 0;
+            color: var(--muted);
+            font-size: 0.98rem;
+        }
+
+        .timer-pill {
+            padding: 10px 16px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid var(--line);
+            font-size: 0.95rem;
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 28px;
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(14px);
+        }
+
+        .setup {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 24px;
+            padding: 26px;
+        }
+
+        .setup-copy {
+            padding: 10px 4px 10px 6px;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: rgba(216, 240, 223, 0.75);
+            font-size: 0.9rem;
+        }
+
+        .setup-copy h2 {
+            margin: 18px 0 10px;
+            font-size: clamp(2rem, 5vw, 3.7rem);
+            line-height: 0.98;
+        }
+
+        .setup-copy p {
+            color: var(--muted);
+            font-size: 1.05rem;
+            line-height: 1.7;
+            max-width: 56ch;
+        }
+
+        .setup-list {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+            margin-top: 22px;
+        }
+
+        .setup-item {
+            padding: 16px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.65);
+            border: 1px solid rgba(19, 34, 56, 0.08);
+            min-height: 112px;
+        }
+
+        .setup-item strong {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        .setup-item span {
+            color: var(--muted);
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .form-card {
+            padding: 24px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.86), rgba(255,255,255,0.7));
+        }
+
+        .form-card h3 {
+            margin-top: 0;
+            margin-bottom: 8px;
+            font-size: 1.45rem;
+        }
+
+        .form-card p {
+            margin-top: 0;
+            margin-bottom: 22px;
+            color: var(--muted);
+        }
+
+        .stack {
+            display: grid;
+            gap: 14px;
+        }
+
+        label {
+            display: grid;
+            gap: 8px;
+            font-size: 0.95rem;
+        }
+
+        input, select, textarea, button {
+            font: inherit;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 13px 14px;
+            border-radius: 16px;
+            border: 1px solid rgba(19, 34, 56, 0.12);
+            background: rgba(255, 255, 255, 0.9);
+            color: var(--ink);
+        }
+
+        textarea {
+            min-height: 96px;
+            resize: vertical;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            border: none;
+            border-radius: 16px;
+            padding: 13px 18px;
+            cursor: pointer;
+            transition: transform 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+        }
+
+        button:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .primary-btn {
+            background: linear-gradient(135deg, var(--coral), #c25740);
+            color: white;
+            box-shadow: 0 12px 26px rgba(217, 107, 77, 0.28);
+        }
+
+        .secondary-btn {
+            background: rgba(19, 34, 56, 0.08);
+            color: var(--ink);
+        }
+
+        .ghost-btn {
+            background: rgba(255,255,255,0.78);
+            border: 1px solid rgba(19, 34, 56, 0.1);
+        }
+
+        .interview-layout {
+            display: none;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 24px;
+            margin-top: 24px;
+        }
+
+        .interview-layout.active {
+            display: grid;
+        }
+
+        .stage,
+        .sidebar {
+            padding: 24px;
+        }
+
+        .stage-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .status-chip {
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: rgba(216, 240, 223, 0.8);
+            font-size: 0.9rem;
+        }
+
+        .status-chip.speaking {
+            background: rgba(244, 201, 168, 0.9);
+        }
+
+        .stage-visual {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .card-frame {
+            border-radius: 24px;
+            padding: 18px;
+            background: rgba(255,255,255,0.72);
+            border: 1px solid rgba(19, 34, 56, 0.08);
+        }
+
+        .avatar-scene {
+            min-height: 350px;
+            background:
+                radial-gradient(circle at top, rgba(207, 231, 245, 0.95), transparent 50%),
+                linear-gradient(180deg, #fff9f1 0%, #f1e8dd 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .avatar-scene::before,
+        .avatar-scene::after {
+            content: "";
+            position: absolute;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.55);
+        }
+
+        .avatar-scene::before {
+            width: 180px;
+            height: 180px;
+            top: -35px;
+            right: -45px;
+        }
+
+        .avatar-scene::after {
+            width: 140px;
+            height: 140px;
+            bottom: -30px;
+            left: -20px;
+        }
+
+        .avatar {
+            position: relative;
+            width: 210px;
+            height: 250px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .avatar-head {
+            position: absolute;
+            top: 18px;
+            width: 110px;
+            height: 120px;
+            border-radius: 44% 44% 40% 40%;
+            background: #f6cfaf;
+            z-index: 2;
+            box-shadow: inset 0 -8px 0 rgba(0,0,0,0.04);
+        }
+
+        .avatar-hair {
+            position: absolute;
+            top: 6px;
+            width: 130px;
+            height: 76px;
+            border-radius: 50px 50px 22px 22px;
+            background: #203755;
+            z-index: 3;
+        }
+
+        .avatar-eye {
+            position: absolute;
+            top: 68px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #203755;
+            z-index: 4;
+        }
+
+        .avatar-eye.left { left: 66px; }
+        .avatar-eye.right { right: 66px; }
+
+        .avatar-mouth {
+            position: absolute;
+            top: 106px;
+            left: 50%;
+            width: 34px;
+            height: 8px;
+            transform: translateX(-50%);
+            border-radius: 999px;
+            background: #b76458;
+            z-index: 4;
+            transition: height 0.18s ease, width 0.18s ease;
+        }
+
+        .avatar-body {
+            position: absolute;
+            bottom: 0;
+            width: 150px;
+            height: 126px;
+            border-radius: 30px 30px 18px 18px;
+            background: linear-gradient(180deg, #203755, #375981);
+        }
+
+        .avatar-speaking .avatar-mouth {
+            height: 18px;
+            width: 28px;
+        }
+
+        .avatar-speaking .pulse-ring {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .pulse-ring {
+            position: absolute;
+            width: 210px;
+            height: 210px;
+            border-radius: 50%;
+            border: 2px solid rgba(217, 107, 77, 0.35);
+            opacity: 0;
+            transform: scale(0.92);
+            animation: pulse 1.3s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.92); opacity: 0.2; }
+            70% { transform: scale(1.08); opacity: 0.65; }
+            100% { transform: scale(1.16); opacity: 0; }
+        }
+
+        .camera-panel video {
+            width: 100%;
+            min-height: 350px;
+            border-radius: 18px;
+            background: #132238;
+            object-fit: cover;
+        }
+
+        .camera-note {
+            margin-top: 10px;
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+
+        .question-card {
+            margin-top: 18px;
+            padding: 20px;
+            border-radius: 24px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.95), rgba(255,247,241,0.95));
+            border: 1px solid rgba(217, 107, 77, 0.12);
+        }
+
+        .question-card strong {
+            color: var(--coral);
+            letter-spacing: 0.03em;
+        }
+
+        .question-card p {
+            margin: 10px 0 0;
+            font-size: 1.1rem;
+            line-height: 1.7;
+        }
+
+        .sidebar {
+            display: grid;
+            gap: 18px;
+            align-content: start;
+        }
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .metric {
+            padding: 16px;
+            border-radius: 18px;
+            background: rgba(255,255,255,0.72);
+            border: 1px solid rgba(19,34,56,0.08);
+        }
+
+        .metric span {
+            display: block;
+            color: var(--muted);
+            font-size: 0.86rem;
+            margin-bottom: 6px;
+        }
+
+        .metric strong {
+            font-size: 1.35rem;
+        }
+
+        .transcript-box h3,
+        .feedback-box h3 {
+            margin-top: 0;
+            margin-bottom: 12px;
+            font-size: 1.08rem;
+        }
+
+        .log {
+            max-height: 220px;
+            overflow: auto;
+            display: grid;
+            gap: 12px;
+        }
+
+        .log-entry {
+            padding: 14px;
+            border-radius: 16px;
+            background: rgba(255,255,255,0.72);
+            border: 1px solid rgba(19,34,56,0.08);
+        }
+
+        .log-entry strong {
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .muted {
+            color: var(--muted);
+        }
+
+        .results {
+            display: none;
+            margin-top: 24px;
+            padding: 24px;
+        }
+
+        .results.active {
+            display: block;
+        }
+
+        .results h2 {
+            margin-top: 0;
+            font-size: 2rem;
+        }
+
+        .notice {
+            margin-top: 14px;
+            padding: 14px 16px;
+            border-radius: 18px;
+            background: rgba(207, 231, 245, 0.62);
+            border: 1px solid rgba(19,34,56,0.08);
+            color: var(--ink);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 960px) {
+            .setup,
+            .interview-layout.active,
+            .stage-visual {
+                grid-template-columns: 1fr;
+            }
+
+            .setup-list,
+            .metric-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="shell">
+        <div class="topbar">
+            <div class="brand">
+                <div class="brand-mark"></div>
+                <div>
+                    <h1>AI Interview Platform</h1>
+                    <p>Browser speech in the front. Gemini + LangGraph in the back.</p>
+                </div>
+            </div>
+            <div class="timer-pill">Interview Timer: <strong id="timer">00:00</strong></div>
+        </div>
+
+        <section id="setup-screen" class="panel setup">
+            <div class="setup-copy">
+                <div class="eyebrow">Lightweight avatar interviewer</div>
+                <h2>Practice a modern AI interview without real-time streaming infrastructure.</h2>
+                <p>
+                    Your camera stays local in the browser for monitoring. The avatar asks questions aloud using
+                    browser speech, your answer is transcribed with Web Speech, and only text is sent to the backend.
+                </p>
+                <div class="setup-list">
+                    <div class="setup-item">
+                        <strong>Browser Camera</strong>
+                        <span>Keep your camera preview on-screen during the interview session.</span>
+                    </div>
+                    <div class="setup-item">
+                        <strong>AI Avatar</strong>
+                        <span>A simple animated interviewer speaks each generated question.</span>
+                    </div>
+                    <div class="setup-item">
+                        <strong>Speech Recognition</strong>
+                        <span>Your browser captures verbal answers and fills the transcript box.</span>
+                    </div>
+                    <div class="setup-item">
+                        <strong>Adaptive Flow</strong>
+                        <span>LangGraph evaluates your answers and adjusts difficulty turn by turn.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel form-card">
+                <h3>Start Interview</h3>
+                <p>Choose a role, optionally attach a resume, and let the interviewer begin.</p>
+                <form id="start-form" class="stack">
+                    <label>
+                        Candidate Name
+                        <input id="candidate-name" name="candidate_name" type="text" placeholder="Aarav Sharma" required>
+                    </label>
+                    <label>
+                        Email
+                        <input id="candidate-email" name="candidate_email" type="email" placeholder="aarav@example.com">
+                    </label>
+                    <label>
+                        Job Role
+                        <select id="job-role" name="job_role" required>
+                            <option value="Machine learning engineer">Machine Learning Engineer</option>
+                            <option value="Python developer">Python Developer</option>
+                            <option value="Frontend engineer">Frontend Engineer</option>
+                            <option value="Backend engineer">Backend Engineer</option>
+                            <option value="Data analyst">Data Analyst</option>
+                            <option value="DevOps engineer">DevOps Engineer</option>
+                        </select>
+                    </label>
+                    <label>
+                        Interview Template
+                        <select id="template-id" name="template_id">
+                            <option value="">No template</option>
+                        </select>
+                    </label>
+                    <label>
+                        Max Questions
+                        <input id="max-questions" name="max_questions" type="number" min="1" max="10" value="5">
+                    </label>
+                    <div class="btn-row">
+                        <button type="submit" class="primary-btn" id="start-btn">Launch Interview</button>
+                        <button type="button" class="ghost-btn" id="camera-check-btn">Enable Camera Preview</button>
+                    </div>
+                </form>
+                <div id="setup-notice" class="notice hidden"></div>
+            </div>
+        </section>
+
+        <section id="interview-screen" class="interview-layout">
+            <div class="panel stage">
+                <div class="stage-top">
+                    <div>
+                        <div class="eyebrow" id="candidate-badge">Interview in progress</div>
+                        <h2 id="role-heading">Interview Session</h2>
+                    </div>
+                    <div class="status-chip" id="speech-status">Avatar idle</div>
+                </div>
+
+                <div class="stage-visual">
+                    <div class="card-frame avatar-scene">
+                        <div id="avatar" class="avatar">
+                            <div class="pulse-ring"></div>
+                            <div class="avatar-hair"></div>
+                            <div class="avatar-head"></div>
+                            <div class="avatar-eye left"></div>
+                            <div class="avatar-eye right"></div>
+                            <div class="avatar-mouth"></div>
+                            <div class="avatar-body"></div>
+                        </div>
+                    </div>
+
+                    <div class="card-frame camera-panel">
+                        <video id="candidate-video" autoplay playsinline muted></video>
+                        <div class="camera-note" id="camera-status">
+                            Camera preview is local to this browser. Keep it on during the interview.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="question-card">
+                    <strong>Current Question</strong>
+                    <p id="question-text">Waiting to start the interview.</p>
+                </div>
+            </div>
+
+            <aside class="panel sidebar">
+                <div class="metric-grid">
+                    <div class="metric">
+                        <span>Questions Asked</span>
+                        <strong id="questions-asked">0</strong>
+                    </div>
+                    <div class="metric">
+                        <span>Difficulty</span>
+                        <strong id="difficulty-level">1</strong>
+                    </div>
+                    <div class="metric">
+                        <span>Score</span>
+                        <strong id="score-value">0</strong>
+                    </div>
+                    <div class="metric">
+                        <span>Behaviour</span>
+                        <strong id="behaviour-value">0</strong>
+                    </div>
+                </div>
+
+                <div class="card-frame transcript-box">
+                    <h3>Candidate Transcript</h3>
+                    <textarea id="answer-box" placeholder="Your recognized speech will appear here."></textarea>
+                    <div class="btn-row">
+                        <button class="secondary-btn" id="listen-btn" type="button">Start Listening</button>
+                        <button class="ghost-btn" id="stop-listen-btn" type="button">Stop Listening</button>
+                        <button class="primary-btn" id="submit-btn" type="button">Submit Answer</button>
+                    </div>
+                    <div class="notice" id="recognition-status">Speech recognition idle.</div>
+                </div>
+
+                <div class="card-frame feedback-box">
+                    <h3>Interview Feedback</h3>
+                    <p class="muted" id="feedback-text">Technical and behavioural feedback will appear after each answer.</p>
+                </div>
+
+                <div class="card-frame">
+                    <h3>Interview Log</h3>
+                    <div class="log" id="history-log"></div>
+                    <div class="btn-row" style="margin-top: 14px;">
+                        <button class="secondary-btn" id="repeat-btn" type="button">Repeat Question</button>
+                        <button class="ghost-btn" id="end-btn" type="button">End Interview</button>
+                    </div>
+                </div>
+            </aside>
+        </section>
+
+        <section id="results-screen" class="panel results">
+            <h2>Interview Complete</h2>
+            <p class="muted">The backend finished the LangGraph interview flow and recorded your submitted answers.</p>
+            <div class="metric-grid">
+                <div class="metric">
+                    <span>Interview ID</span>
+                    <strong id="result-interview-id">-</strong>
+                </div>
+                <div class="metric">
+                    <span>Final Difficulty</span>
+                    <strong id="result-difficulty">-</strong>
+                </div>
+                <div class="metric">
+                    <span>Total Questions</span>
+                    <strong id="result-questions">-</strong>
+                </div>
+                <div class="metric">
+                    <span>Total Time</span>
+                    <strong id="result-duration">00:00</strong>
+                </div>
+            </div>
+            <div class="notice" id="result-feedback">You can review your interview data through the backend API.</div>
+            <div class="btn-row" style="margin-top: 18px;">
+                <button class="primary-btn" onclick="window.location.reload()">Start Another Interview</button>
+            </div>
+        </section>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

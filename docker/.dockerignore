@@ -1,0 +1,17 @@
+# docker/.dockerignore
+__pycache__
+*.pyc
+*.pyo
+*.egg-info
+.git
+.gitignore
+.env
+.env.local
+venv
+.vscode
+.idea
+logs
+data/chroma_store
+*.db
+*.sqlite
+*.sqlite3

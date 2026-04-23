@@ -1,0 +1,25 @@
+# docker/docker-compose.yml
+version: '3.8'
+
+services:
+  interview-agent:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: interview-ai-agent
+    environment:
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - GEMINI_MODEL=${GEMINI_MODEL}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+    networks:
+      - interview-network
+
+networks:
+  interview-network:
+    driver: bridge
